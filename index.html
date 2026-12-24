@@ -494,6 +494,47 @@
         showToast("Хуулахад хөтчийн зөвшөөрөл хэрэгтэй байна.");
       }
     });
+    document.getElementById("copyListBtn").addEventListener("click", async () => {
+      const list = getFilteredBooks();
+      if (!list.length) return showToast("Хуулах ном алга байна.");
+      const text = list.map((b, i) => `${i + 1}. ${b.title} — ${b.author}${b.year ? ` (${b.year})` : ""} [${b.genre || "Бусад"}]${b.source ? ` | ${b.source}` : ""}`).join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Жагсаалт хуулагдлаа.");
+      } catch {
+        showToast("Хуулахад хөтчийн зөвшөөрөл хэрэгтэй байна.");
+      }
+    });
+
+    document.getElementById("exportExcelBtn").addEventListener("click", () => {
+      const list = getFilteredBooks();
+      if (!list.length) return showToast("Татах ном алга байна.");
+
+      const rows = list.map((b, i) => ({
+        "№": i + 1,
+        "Номын нэр": b.title || "",
+        "Зохиогч": b.author || "",
+        "Он": b.year || "",
+        "Төрөл": b.genre || "Бусад",
+        "Эх сурвалж": b.source || "",
+        "Төлөв": b.isPublic ? "Нийтийн" : "Хувийн",
+        "Бүртгэсэн": b.ownerName || "Зочин"
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Ном зүй");
+
+      ws["!cols"] = [
+        { wch: 5 }, { wch: 30 }, { wch: 22 }, { wch: 8 },
+        { wch: 16 }, { wch: 28 }, { wch: 10 }, { wch: 14 }
+      ];
+
+      const today = new Date().toISOString().slice(0, 10);
+      const fileName = activeTab === "mine" ? `minii-nom-zui-${today}.xlsx` : `buh-nom-zui-${today}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      showToast("Excel файл татагдлаа.");
+    });
   </script>
 </body>
 </html>
