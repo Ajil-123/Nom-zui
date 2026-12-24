@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ном зүй — Номын жагсаалт ба Хувийн номын сан</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Serif -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Noto Serif', 'Georgia', 'serif'],
+          },
+          colors: {
+            paper: '#FAF7F2',
+            ink: '#1E293B',
+            navy: '#1B2A4A',
+            amberGold: '#B45309',
+            amberSoft: '#FEF3C7',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1E293B;
+    }
+    .book-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .book-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(27, 42, 74, 0.12);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1ECE3; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-[#FAF7F2]/90 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 cursor-pointer" id="brandBtn">
+          <div class="w-10 h-10 rounded-xl bg-navy text-amber-300 flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-serif text-lg sm:text-xl font-bold text-navy leading-tight">Ном зүй</h1>
+            <p class="text-[11px] text-stone-500 hidden sm:block">Олон хэрэглэгчийн номын жагсаалт</p>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs (Desktop) -->
+        <nav class="hidden md:flex items-center bg-stone-200/60 p-1 rounded-xl">
+          <button data-tab="explore" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-navy shadow-sm">
+            Бүх номын сан
+          </button>
+          <button data-tab="mine" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-stone-600 hover:text-navy">
+            Миний ном зүй
+          </button>
+        </nav>
+
+        <!-- Actions & User Status -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="openAddModalBtn" class="inline-flex items-center gap-1.5 bg-navy hover:bg-slate-800 text-white text-sm font-medium px-3.5 py-2 rounded-xl shadow-sm transition-colors">
+            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span class="hidden sm:inline">Ном нэмэх</span>
+            <span class="sm:hidden">Нэмэх</span>
+          </button>
+
+          <button id="userMenuBtn" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-sm font-medium text-stone-700 transition-colors" title="Хэрэглэгчийн бүртгэл">
+            <span class="w-2 h-2 rounded-full bg-stone-400" id="connDot"></span>
+            <span id="userDisplayShort" class="max-w-[110px] truncate">Нэвтрэх</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Tabs -->
+      <div class="flex md:hidden items-center gap-2 pb-3">
+        <button data-tab="explore" class="tab-btn flex-1 py-2 rounded-xl text-sm font-medium transition-all bg-white text-navy shadow-sm border border-stone-200">
+          Бүх номын сан
+        </button>
+        <button data-tab="mine" class="tab-btn flex-1 py-2 rounded-xl text-sm font-medium transition-all text-stone-600 bg-stone-100">
+          Миний ном зүй
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Hero Banner / Stats -->
+    <section class="mb-6 bg-white rounded-2xl border border-stone-200/80 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amberGold bg-amberSoft px-2.5 py-1 rounded-full mb-2">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+          </svg>
+          Үүлэн сантай номын бүртгэл
+        </span>
+        <h2 id="viewTitle" class="font-serif text-2xl sm:text-3xl font-bold text-navy">Бүх номын сан</h2>
+        <p id="viewSubtitle" class="text-stone-600 text-sm sm:text-base mt-1">
+          Бусад хэрэглэгчдийн нийтэлсэн номын жагсаалттай танилцаж, хаанаас авч уншихаа хараарай.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-center min-w-[90px]">
+          <div id="statCount" class="text-xl font-bold text-navy">0</div>
+          <div class="text-[11px] text-stone-500 font-medium">Нийт ном</div>
+        </div>
+        <button id="copyListBtn" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-sm font-medium transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Жагсаалт хуулах
+        </button>
+      </div>
+    </section>
+
+    <!-- Search & Filter Bar -->
+    <section class="mb-6 flex flex-col sm:flex-row gap-3">
+      <div class="relative flex-1">
+        <svg class="w-5 h-5 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+        <input id="searchInput" type="text" placeholder="Номын нэр, зохиогч, хаанаас авах эсвэл бүртгэсэн хүнээр хайх..."
+          class="w-full pl-11 pr-4 py-2.5 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition" />
+      </div>
+
+      <select id="genreFilter" class="px-4 py-2.5 bg-white border border-stone-300 rounded-xl text-sm font-medium text-stone-700 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy">
+        <option value="">Бүх төрөл</option>
+        <option value="Уран зохиол">Уран зохиол</option>
+        <option value="Шинжлэх ухаан">Шинжлэх ухаан</option>
+        <option value="Түүх">Түүх</option>
+        <option value="Бизнес">Бизнес</option>
+        <option value="Хувь хүний хөгжил">Хувь хүний хөгжил</option>
+        <option value="Бусад">Бусад</option>
+      </select>
+
+      <select id="ownerFilter" class="hidden sm:block px-4 py-2.5 bg-white border border-stone-300 rounded-xl text-sm font-medium text-stone-700 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy max-w-[200px]">
+        <option value="">Бүх бүртгэгч</option>
+      </select>
+    </section>
+
+    <!-- Active Filter Pill -->
+    <div id="activeOwnerBanner" class="hidden mb-4 flex items-center justify-between bg-indigo-50 border border-indigo-200 text-navy px-4 py-2.5 rounded-xl text-sm">
+      <div>
+        <span class="font-medium">Сонгосон номын жагсаалт:</span>
+        <span id="activeOwnerName" class="font-bold ml-1"></span>
+      </div>
+      <button id="clearOwnerFilterBtn" class="text-xs font-semibold text-indigo-700 hover:underline">Бүгдийг харах</button>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loadingState" class="hidden text-center py-14">
+      <div class="inline-block w-8 h-8 border-4 border-stone-200 border-t-navy rounded-full animate-spin mb-3"></div>
+      <p class="text-sm text-stone-500 font-medium">Өгөгдөл ачааллаж байна...</p>
+    </div>
+
+    <!-- Books Grid -->
+    <section id="booksContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      <!-- Dynamic cards rendered here -->
+    </section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-dashed border-stone-300">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-stone-100 text-stone-400 flex items-center justify-center">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+        </svg>
+      </div>
+      <h3 id="emptyTitle" class="font-serif text-lg font-bold text-navy mb-1">Одоогоор ном бүртгэгдээгүй байна</h3>
+      <p id="emptyDesc" class="text-sm text-stone-500 max-w-md mx-auto mb-5">
+        Та өөрийн дуртай номоо нэмж, бусадтай хуваалцан эхлүүлээрэй.
+      </p>
+      <button id="emptyAddBtn" class="inline-flex items-center gap-2 bg-navy hover:bg-slate-800 text-white text-sm font-medium px-5 py-2.5 rounded-xl shadow-sm transition">
+        Эхний номоо нэмэх
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-stone-200 py-5 text-center text-xs text-stone-500">
+    Ном зүй — Хувийн номын сан ба нээлттэй номын жагсаалт бүртгэх систем
+  </footer>
+
+  <!-- Modal: Add / Edit Book -->
+  <div id="bookModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-xl border border-stone-200 w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 bg-[#FAF7F2] border-b border-stone-200 flex items-center justify-between">
+        <h3 id="modalTitle" class="font-serif text-lg font-bold text-navy">Шинэ ном нэмэх</h3>
+        <button id="closeBookModalBtn" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="bookForm" class="p-6 space-y-4">
+        <input type="hidden" id="editBookId" />
+
+        <div>
+          <label class="block text-sm font-semibold text-stone-700 mb-1">Номын нэр <span class="text-red-500">*</span></label>
+          <input id="fieldTitle" type="text" required placeholder="Жнь: Монголын нууц товчоо"
+            class="w-full px-3.5 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-stone-700 mb-1">Зохиогч <span class="text-red-500">*</span></label>
+          <input id="fieldAuthor" type="text" required placeholder="Жнь: Ц.Дамдинсүрэн"
+            class="w-full px-3.5 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-stone-700 mb-1">Хэвлэгдсэн он</label>
+            <input id="fieldYear" type="number" min="1000" max="2099" placeholder="Жнь: 2021"
+              class="w-full px-3.5 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-stone-700 mb-1">Төрөл</label>
+            <select id="fieldGenre" class="w-full px-3.5 py-2.5 border border-stone-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy">
+              <option value="Уран зохиол">Уран зохиол</option>
+              <option value="Шинжлэх ухаан">Шинжлэх ухаан</option>
+              <option value="Түүх">Түүх</option>
+              <option value="Бизнес">Бизнес</option>
+              <option value="Хувь хүний хөгжил">Хувь хүний хөгжил</option>
+              <option value="Бусад">Бусад</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-stone-700 mb-1">Хаанаас авч уншиж болох</label>
+          <input id="fieldSource" type="text" placeholder="Жнь: Үндэсний номын сан, Интерном эсвэл https://..."
+            class="w-full px-3.5 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy" />
+          <p class="text-[11px] text-stone-500 mt-1">Номын дэлгүүр, номын сан, хувийн номоос зээлэх эсвэл онлайн линк бичиж болно.</p>
+        </div>
+
+        <div class="flex items-center justify-between p-3.5 rounded-xl bg-stone-50 border border-stone-200">
+          <div>
+            <div class="text-sm font-semibold text-stone-800">Нийтийн жагсаалтад харагдуулах</div>
+            <div class="text-xs text-stone-500">Бусад хүмүүс таны энэ номыг хайж, харах боломжтой.</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="fieldIsPublic" class="sr-only peer" checked />
+            <div class="w-11 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-navy"></div>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelBookModalBtn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition">Болих</button>
+          <button type="submit" id="saveBookBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-navy hover:bg-slate-800 text-white shadow-sm transition">
+            Хадгалах
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Auth / User Profile -->
+  <div id="userModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-xl border border-stone-200 w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 bg-[#FAF7F2] border-b border-stone-200 flex items-center justify-between">
+        <h3 id="userModalTitle" class="font-serif text-lg font-bold text-navy">Бүртгэл ба Нэвтрэлт</h3>
+        <button id="closeUserModalBtn" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Auth Form (shown when signed out or anonymous) -->
+      <div id="authSection" class="p-6 space-y-4">
+        <div class="flex bg-stone-100 p-1 rounded-xl">
+          <button type="button" id="authModeLoginBtn" class="flex-1 py-1.5 text-sm font-semibold rounded-lg bg-white text-navy shadow-sm transition">Нэвтрэх</button>
+          <button type="button" id="authModeSignupBtn" class="flex-1 py-1.5 text-sm font-semibold rounded-lg text-stone-500 transition">Бүртгүүлэх</button>
+        </div>
+
+        <form id="authForm" class="space-y-3">
+          <div id="authNameWrap" class="hidden">
+            <label class="block text-sm font-semibold text-stone-700 mb-1">Бусдад харагдах нэр</label>
+            <input id="authNameInput" type="text" placeholder="Жнь: Бат, Номын клуб..."
+              class="w-full px-3.5 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-stone-700 mb-1">Имэйл хаяг</label>
+            <input id="authEmailInput" type="email" required placeholder="name@example.com"
+              class="w-full px-3.5 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-stone-700 mb-1">Нууц үг</label>
+            <input id="authPasswordInput" type="password" required minlength="6" placeholder="Хамгийн багадаа 6 тэмдэгт"
+              class="w-full px-3.5 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy" />
+          </div>
+          <p id="authErrorMsg" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg p-2.5"></p>
+          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-navy hover:bg-slate-800 text-white shadow-sm transition">
+            Нэвтрэх
+          </button>
+        </form>
+      </div>
+
+      <!-- Profile Section (shown when signed in) -->
+      <div id="profileSection" class="hidden p-6 space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-stone-700 mb-1">Бусдад харагдах нэр</label>
+          <input id="profileNameInput" type="text" placeholder="Жнь: Бат, Номын клуб..."
+            class="w-full px-3.5 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy" />
+        </div>
+        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-1">
+          <div class="text-[11px] font-semibold text-stone-500 uppercase tracking-wider">Имэйл хаяг</div>
+          <div id="profileEmailText" class="text-sm text-stone-800 font-medium">-</div>
+          <div class="text-[11px] font-semibold text-stone-500 uppercase tracking-wider pt-2">Хэрэглэгчийн ID</div>
+          <div id="fullUserIdText" class="text-xs font-mono text-stone-700 break-all select-all">-</div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button id="signOutBtn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition">Гарах</button>
+          <button id="saveProfileNameBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-navy hover:bg-slate-800 text-white transition">Нэр хадгалах</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-navy text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg">
+    <span id="toastText"></span>
+  </div>
+
+  <!-- Firebase Module -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged,
+      createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, addDoc, updateDoc, deleteDoc,
+      onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Environment variables (or replace with your own Firebase config when hosting externally)
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+    let app, auth, db;
+    let currentUser = null;
+    let userDisplayName = 'Уншигч';
+    let currentTab = 'explore'; // 'explore' | 'mine'
+    let authMode = 'login'; // 'login' | 'signup'
+    let allPublicBooks = [];
+    let myBooks = [];
+    let unsubscribePublic = null;
+
+    // UI Elements
+    const booksContainer = document.getElementById('booksContainer');
+    const loadingState = document.getElementById('loadingState');
+    const emptyState = document.getElementById('emptyState');
+    const emptyTitle = document.getElementById('emptyTitle');
+    const emptyDesc = document.getElementById('emptyDesc');
+    const statCount = document.getElementById('statCount');
+    const viewTitle = document.getElementById('viewTitle');
+    const viewSubtitle = document.getElementById('viewSubtitle');
+    const searchInput = document.getElementById('searchInput');
+    const genreFilter = document.getElementById('genreFilter');
+    const ownerFilter = document.getElementById('ownerFilter');
+    const activeOwnerBanner = document.getElementById('activeOwnerBanner');
+    const activeOwnerName = document.getElementById('activeOwnerName');
+    const userDisplayShort = document.getElementById('userDisplayShort');
+    const connDot = document.getElementById('connDot');
+
+    // Modals
+    const bookModal = document.getElementById('bookModal');
+    const bookForm = document.getElementById('bookForm');
+    const modalTitle = document.getElementById('modalTitle');
+    const editBookId = document.getElementById('editBookId');
+    const fieldTitle = document.getElementById('fieldTitle');
+    const fieldAuthor = document.getElementById('fieldAuthor');
+    const fieldYear = document.getElementById('fieldYear');
+    const fieldGenre = document.getElementById('fieldGenre');
+    const fieldSource = document.getElementById('fieldSource');
+    const fieldIsPublic = document.getElementById('fieldIsPublic');
+
+    const userModal = document.getElementById('userModal');
+    const userModalTitle = document.getElementById('userModalTitle');
+    const authSection = document.getElementById('authSection');
+    const profileSection = document.getElementById('profileSection');
+    const authModeLoginBtn = document.getElementById('authModeLoginBtn');
+    const authModeSignupBtn = document.getElementById('authModeSignupBtn');
+    const authNameWrap = document.getElementById('authNameWrap');
+    const authNameInput = document.getElementById('authNameInput');
+    const authEmailInput = document.getElementById('authEmailInput');
+    const authPasswordInput = document.getElementById('authPasswordInput');
+    const authErrorMsg = document.getElementById('authErrorMsg');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+    const profileNameInput = document.getElementById('profileNameInput');
+    const profileEmailText = document.getElementById('profileEmailText');
+    const fullUserIdText = document.getElementById('fullUserIdText');
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatSourceHtml(text) {
+      if (!text) return '<span class="text-stone-400 italic">Тодорхойгүй</span>';
+      const urlRegex = /(https?:\/\/[^\s]+)/g;
+      return escapeHtml(text).replace(urlRegex, (url) => {
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-indigo-700 hover:underline font-medium inline-flex items-center gap-1">${url}</a>`;
+      });
+    }
+
+    function getGenreBadgeClass(genre) {
+      const map = {
+        'Уран зохиол': 'bg-amber-50 text-amber-800 border-amber-200',
+        'Шинжлэх ухаан': 'bg-sky-50 text-sky-800 border-sky-200',
+        'Түүх': 'bg-stone-100 text-stone-800 border-stone-300',
+        'Бизнес': 'bg-indigo-50 text-indigo-800 border-indigo-200',
+        'Хувь хүний хөгжил': 'bg-emerald-50 text-emerald-800 border-emerald-200',
+      };
+      return map[genre] || 'bg-stone-100 text-stone-700 border-stone-200';
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        if (isActive) {
+          btn.classList.add('bg-white', 'text-navy', 'shadow-sm');
+          btn.classList.remove('text-stone-600', 'bg-stone-100');
+        } else {
+          btn.classList.remove('bg-white', 'text-navy', 'shadow-sm');
+          btn.classList.add('text-stone-600');
+        }
+      });
+
+      if (tab === 'explore') {
+        viewTitle.textContent = 'Бүх номын сан';
+        viewSubtitle.textContent = 'Бусад хэрэглэгчдийн нийтэлсэн номын жагсаалттай танилцаж, хаанаас авч уншихаа хараарай.';
+        ownerFilter.classList.remove('hidden');
+      } else {
+        viewTitle.textContent = 'Миний ном зүй';
+        viewSubtitle.textContent = 'Өөрийн уншсан болон унших номуудыг бүртгэн, бусдад харуулах эсэхээ удирдана уу.';
+        ownerFilter.classList.add('hidden');
+        activeOwnerBanner.classList.add('hidden');
+      }
+      renderBooks();
+    }
+
+    function getFilteredBooks() {
+      const sourceList = currentTab === 'explore' ? allPublicBooks : myBooks;
+      const query = searchInput.value.trim().toLowerCase();
+      const genre = genreFilter.value;
+      const ownerId = currentTab === 'explore' ? ownerFilter.value : '';
+
+      return sourceList.filter(book => {
+        if (genre && book.genre !== genre) return false;
+        if (ownerId && book.ownerId !== ownerId) return false;
+        if (query) {
+          const hay = [book.title, book.author, book.year, book.genre, book.source, book.ownerName].join(' ').toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateOwnerFilterDropdown() {
+      const currentVal = ownerFilter.value;
+      const owners = new Map();
+      allPublicBooks.forEach(b => {
+        if (b.ownerId && !owners.has(b.ownerId)) {
+          owners.set(b.ownerId, b.ownerName || 'Уншигч');
+        }
+      });
+
+      ownerFilter.innerHTML = '<option value="">Бүх бүртгэгч</option>';
+      owners.forEach((name, id) => {
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = name + (currentUser && id === currentUser.uid ? ' (Би)' : '');
+        ownerFilter.appendChild(opt);
+      });
+      if (owners.has(currentVal)) ownerFilter.value = currentVal;
+    }
+
+    function renderBooks() {
+      const books = getFilteredBooks();
+      statCount.textContent = books.length;
+
+      if (currentTab === 'explore' && ownerFilter.value) {
+        const selectedOption = ownerFilter.options[ownerFilter.selectedIndex];
+        activeOwnerName.textContent = selectedOption ? selectedOption.textContent : '';
+        activeOwnerBanner.classList.remove('hidden');
+      } else {
+        activeOwnerBanner.classList.add('hidden');
+      }
+
+      if (books.length === 0) {
+        booksContainer.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        if (currentTab === 'mine') {
+          emptyTitle.textContent = 'Таны номын жагсаалт хоосон байна';
+          emptyDesc.textContent = 'Анхны номоо бүртгэж, өөрийн ном зүйгээ үүсгээрэй. Хүсвэл нийтийн жагсаалтад бусдад харуулж болно.';
+        } else {
+          emptyTitle.textContent = 'Тохирох ном олдсонгүй';
+          emptyDesc.textContent = 'Хайлтын үг эсвэл төрлөө өөрчилж үзнэ үү, эсвэл шинэ ном нэмж хуваалцаарай.';
+        }
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      booksContainer.innerHTML = books.map(book => {
+        const isOwner = currentUser && book.ownerId === currentUser.uid;
+        const badgeClass = getGenreBadgeClass(book.genre);
+        const visibilityBtn = isOwner
+          ? `<button class="toggle-public-btn text-[11px] font-medium px-2 py-0.5 rounded-full border transition ${
+              book.isPublic !== false
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                : 'bg-stone-100 text-stone-600 border-stone-200 hover:bg-stone-200'
+            }" data-id="${escapeHtml(book.id)}" data-public="${book.isPublic !== false}" title="Төлөв солих">
+              ${book.isPublic !== false ? 'Нийтийн' : 'Зөвхөн надад'}
+            </button>`
+          : '';
+
+        return `
+          <article class="book-card bg-white rounded-2xl border border-stone-200/90 p-5 flex flex-col justify-between shadow-sm">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <span class="inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-full border ${badgeClass}">
+                  ${escapeHtml(book.genre || 'Бусад')}
+                </span>
+                <div class="flex items-center gap-1.5">
+                  ${currentTab === 'mine' ? visibilityBtn : ''}
+                  ${book.year ? `<span class="text-xs font-semibold text-stone-500 bg-stone-100 px-2 py-0.5 rounded-md">${escapeHtml(book.year)}</span>` : ''}
+                </div>
+              </div>
+
+              <h3 class="font-serif text-lg font-bold text-navy leading-snug mb-1">${escapeHtml(book.title)}</h3>
+              <p class="text-sm font-medium text-stone-600 mb-3">${escapeHtml(book.author)}</p>
+
+              <div class="p-3 rounded-xl bg-[#FAF7F2] border border-stone-200/70 text-xs text-stone-700">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 mb-1">Хаанаас авч уншиж болох</div>
+                <div class="break-words leading-relaxed">${formatSourceHtml(book.source)}</div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+              ${currentTab === 'explore' ? `
+                <button class="filter-owner-btn text-xs text-stone-500 hover:text-navy font-medium truncate flex items-center gap-1.5" data-owner-id="${escapeHtml(book.ownerId || '')}">
+                  <span class="w-5 h-5 rounded-full bg-indigo-100 text-navy flex items-center justify-center text-[10px] font-bold">
+                    ${escapeHtml((book.ownerName || 'У').charAt(0).toUpperCase())}
+                  </span>
+                  <span class="truncate">${escapeHtml(book.ownerName || 'Уншигч')}</span>
+                </button>
+              ` : `
+                <span class="text-[11px] text-stone-400">Таны бүртгэсэн ном</span>
+              `}
+
+              ${isOwner ? `
+                <div class="flex items-center gap-1">
+                  <button class="edit-btn p-1.5 rounded-lg text-stone-500 hover:text-navy hover:bg-stone-100 transition" data-id="${escapeHtml(book.id)}" title="Засах">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                    </svg>
+                  </button>
+                  <button class="delete-btn p-1.5 rounded-lg text-stone-500 hover:text-red-600 hover:bg-red-50 transition" data-id="${escapeHtml(book.id)}" title="Устгах">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                    </svg>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => openEditModal(btn.dataset.id));
+      });
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleDeleteBook(btn.dataset.id));
+      });
+      document.querySelectorAll('.toggle-public-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleTogglePublic(btn.dataset.id, btn.dataset.public === 'true'));
+      });
+      document.querySelectorAll('.filter-owner-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ownerFilter.value = btn.dataset.ownerId;
+          renderBooks();
+        });
+      });
+    }
+
+    function openAddModal() {
+      editBookId.value = '';
+      modalTitle.textContent = 'Шинэ ном нэмэх';
+      bookForm.reset();
+      fieldIsPublic.checked = true;
+      bookModal.classList.remove('hidden');
+      bookModal.classList.add('flex');
+    }
+
+    function openEditModal(id) {
+      const book = [...myBooks, ...allPublicBooks].find(b => b.id === id && b.ownerId === currentUser?.uid);
+      if (!book) return;
+      editBookId.value = book.id;
+      modalTitle.textContent = 'Номын мэдээлэл засах';
+      fieldTitle.value = book.title || '';
+      fieldAuthor.value = book.author || '';
+      fieldYear.value = book.year || '';
+      fieldGenre.value = book.genre || 'Бусад';
+      fieldSource.value = book.source || '';
+      fieldIsPublic.checked = book.isPublic !== false;
+      bookModal.classList.remove('hidden');
+      bookModal.classList.add('flex');
+    }
+
+    function closeBookModal() {
+      bookModal.classList.add('hidden');
+      bookModal.classList.remove('flex');
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      authErrorMsg.classList.add('hidden');
+      if (mode === 'login') {
+        authModeLoginBtn.classList.add('bg-white', 'text-navy', 'shadow-sm');
+        authModeLoginBtn.classList.remove('text-stone-500');
+        authModeSignupBtn.classList.remove('bg-white', 'text-navy', 'shadow-sm');
+        authModeSignupBtn.classList.add('text-stone-500');
+        authNameWrap.classList.add('hidden');
+        authSubmitBtn.textContent = 'Нэвтрэх';
+      } else {
+        authModeSignupBtn.classList.add('bg-white', 'text-navy', 'shadow-sm');
+        authModeSignupBtn.classList.remove('text-stone-500');
+        authModeLoginBtn.classList.remove('bg-white', 'text-navy', 'shadow-sm');
+        authModeLoginBtn.classList.add('text-stone-500');
+        authNameWrap.classList.remove('hidden');
+        authSubmitBtn.textContent = 'Бүртгүүлэх';
+      }
+    }
+
+    function openUserModal() {
+      authErrorMsg.classList.add('hidden');
+      if (currentUser && !currentUser.isAnonymous) {
+        userModalTitle.textContent = 'Миний бүртгэл';
+        authSection.classList.add('hidden');
+        profileSection.classList.remove('hidden');
+        profileNameInput.value = userDisplayName;
+        profileEmailText.textContent = currentUser.email || '-';
+        fullUserIdText.textContent = currentUser.uid;
+      } else {
+        userModalTitle.textContent = 'Нэвтрэх / Бүртгүүлэх';
+        authSection.classList.remove('hidden');
+        profileSection.classList.add('hidden');
+      }
+      userModal.classList.remove('hidden');
+      userModal.classList.add('flex');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      if (!auth) return;
+      authErrorMsg.classList.add('hidden');
+      const email = authEmailInput.value.trim();
+      const password = authPasswordInput.value;
+
+      try {
+        if (authMode === 'signup') {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const name = authNameInput.value.trim() || email.split('@')[0];
+          await updateProfile(cred.user, { displayName: name });
+          userDisplayName = name;
+          showToast('Бүртгэл амжилттай үүслээ!');
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          showToast('Амжилттай нэвтэрлээ!');
+        }
+        userModal.classList.add('hidden');
+        userModal.classList.remove('flex');
+      } catch (err) {
+        console.error('Auth error:', err);
+        let msg = 'Алдаа гарлаа. Имэйл болон нууц үгээ шалгана уу.';
+        if (err.code === 'auth/email-already-in-use') msg = 'Энэ имэйл хаяг аль хэдийн бүртгэгдсэн байна.';
+        else if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') msg = 'Имэйл эсвэл нууц үг буруу байна.';
+        else if (err.code === 'auth/weak-password') msg = 'Нууц үг хамгийн багадаа 6 тэмдэгттэй байх ёстой.';
+        authErrorMsg.textContent = msg;
+        authErrorMsg.classList.remove('hidden');
+      }
+    }
+
+    async function handleSaveBook(e) {
+      e.preventDefault();
+      if (!currentUser) {
+        showToast('Системд холбогдож байна, түр хүлээнэ үү.');
+        return;
+      }
+
+      const payload = {
+        title: fieldTitle.value.trim(),
+        author: fieldAuthor.value.trim(),
+        year: fieldYear.value.trim(),
+        genre: fieldGenre.value,
+        source: fieldSource.value.trim(),
+        isPublic: fieldIsPublic.checked,
+        ownerId: currentUser.uid,
+        ownerName: userDisplayName,
+        updatedAt: serverTimestamp()
+      };
+
+      const id = editBookId.value;
+      const publicCol = collection(db, 'artifacts', appId, 'public', 'data', 'books');
+
+      try {
+        if (id) {
+          await updateDoc(doc(publicCol, id), payload);
+          showToast('Номын мэдээлэл шинэчлэгдлээ.');
+        } else {
+          payload.createdAt = serverTimestamp();
+          await addDoc(publicCol, payload);
+          showToast('Шинэ ном амжилттай нэмэгдлээ.');
+        }
+        closeBookModal();
+      } catch (err) {
+        console.error('Save error:', err);
+        showToast('Хадгалах үед алдаа гарлаа.');
+      }
+    }
+
+    async function handleTogglePublic(id, currentStatus) {
+      if (!currentUser) return;
+      try {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'books', id);
+        await updateDoc(ref, { isPublic: !currentStatus, updatedAt: serverTimestamp() });
+        showToast(!currentStatus ? 'Нийтийн жагсаалтад харагдахаар боллоо.' : 'Зөвхөн танд харагдахаар боллоо.');
+      } catch (err) {
+        console.error('Toggle error:', err);
+        showToast('Төлөв өөрчлөхөд алдаа гарлаа.');
+      }
+    }
+
+    async function handleDeleteBook(id) {
+      if (!currentUser) return;
+      try {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'books', id));
+        showToast('Номыг жагсаалтаас устгалаа.');
+      } catch (err) {
+        console.error('Delete error:', err);
+        showToast('Устгах үед алдаа гарлаа.');
+      }
+    }
+
+    function copyBibliographyText() {
+      const books = getFilteredBooks();
+      if (books.length === 0) {
+        showToast('Хуулах номын жагсаалт хоосон байна.');
+        return;
+      }
+      const lines = books.map((b, i) => {
+        const yearPart = b.year ? ` (${b.year})` : '';
+        const srcPart = b.source ? ` — Хаанаас: ${b.source}` : '';
+        return `${i + 1}. ${b.author}. "${b.title}"${yearPart} [${b.genre || 'Бусад'}]${srcPart}`;
+      });
+      const text = `Ном зүйн жагсаалт (${books.length} ном):\n\n` + lines.join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Ном зүйн жагсаалтыг хууллаа!');
+      } catch (e) {
+        showToast('Хуулж чадсангүй.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function startListeners() {
+      if (!currentUser) return;
+      loadingState.classList.remove('hidden');
+      const booksCol = collection(db, 'artifacts', appId, 'public', 'data', 'books');
+
+      if (unsubscribePublic) unsubscribePublic();
+      unsubscribePublic = onSnapshot(booksCol, (snapshot) => {
+        loadingState.classList.add('hidden');
+        const items = [];
+        snapshot.forEach(docSnap => {
+          items.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        items.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+        allPublicBooks = items.filter(b => b.isPublic !== false);
+        myBooks = items.filter(b => b.ownerId === currentUser.uid);
+
+        updateOwnerFilterDropdown();
+        renderBooks();
+      }, (err) => {
+        loadingState.classList.add('hidden');
+        console.error('Firestore error:', err);
+        showToast('Өгөгдөл татахад алдаа гарлаа.');
+      });
+    }
+
+    async function initFirebase() {
+      if (!firebaseConfig) {
+        userDisplayShort.textContent = 'Тохиргоогүй';
+        connDot.classList.replace('bg-stone-400', 'bg-amber-500');
+        showToast('Firebase тохиргоо олдсонгүй.');
+        return;
+      }
+
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (err) {
+        console.error('Auth init error:', err);
+      }
+
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        if (user) {
+          if (user.isAnonymous) {
+            userDisplayName = 'Уншигч-' + user.uid.slice(0, 4).toUpperCase();
+            userDisplayShort.textContent = 'Нэвтрэх';
+            connDot.classList.remove('bg-stone-400', 'bg-emerald-500');
+            connDot.classList.add('bg-amber-500');
+          } else {
+            userDisplayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Уншигч');
+            userDisplayShort.textContent = userDisplayName;
+            connDot.classList.remove('bg-stone-400', 'bg-amber-500');
+            connDot.classList.add('bg-emerald-500');
+          }
+          startListeners();
+        }
+      });
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('brandBtn').addEventListener('click', () => switchTab('explore'));
+    document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
+    document.getElementById('emptyAddBtn').addEventListener('click', openAddModal);
+    document.getElementById('closeBookModalBtn').addEventListener('click', closeBookModal);
+    document.getElementById('cancelBookModalBtn').addEventListener('click', closeBookModal);
+    bookForm.addEventListener('submit', handleSaveBook);
+    document.getElementById('copyListBtn').addEventListener('click', copyBibliographyText);
+
+    searchInput.addEventListener('input', renderBooks);
+    genreFilter.addEventListener('change', renderBooks);
+    ownerFilter.addEventListener('change', renderBooks);
+    document.getElementById('clearOwnerFilterBtn').addEventListener('click', () => {
+      ownerFilter.value = '';
+      renderBooks();
+    });
+
+    document.getElementById('userMenuBtn').addEventListener('click', openUserModal);
+    document.getElementById('closeUserModalBtn').addEventListener('click', () => {
+      userModal.classList.add('hidden');
+      userModal.classList.remove('flex');
+    });
+    authModeLoginBtn.addEventListener('click', () => setAuthMode('login'));
+    authModeSignupBtn.addEventListener('click', () => setAuthMode('signup'));
+    document.getElementById('authForm').addEventListener('submit', handleAuthSubmit);
+
+    document.getElementById('saveProfileNameBtn').addEventListener('click', async () => {
+      const val = profileNameInput.value.trim();
+      if (val && currentUser) {
+        try {
+          if (!currentUser.isAnonymous) {
+            await updateProfile(currentUser, { displayName: val });
+          }
+          userDisplayName = val;
+          userDisplayShort.textContent = val;
+          showToast('Таны нэр шинэчлэгдлээ.');
+        } catch (err) {
+          showToast('Нэр шинэчлэхэд алдаа гарлаа.');
+        }
+      }
+      userModal.classList.add('hidden');
+      userModal.classList.remove('flex');
+    });
+
+    document.getElementById('signOutBtn').addEventListener('click', async () => {
+      if (!auth) return;
+      await signOut(auth);
+      await signInAnonymously(auth);
+      userModal.classList.add('hidden');
+      userModal.classList.remove('flex');
+      showToast('Амжилттай гарлаа.');
+    });
+
+    initFirebase();
+  </script>
+</body>
+</html>
