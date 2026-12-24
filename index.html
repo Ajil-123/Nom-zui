@@ -138,6 +138,13 @@
     }
   </style>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+  if (typeof XLSX === "undefined") {
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    document.head.appendChild(s);
+  }
+</script>
 </head>
 <body>
   <header class="header">
@@ -178,7 +185,6 @@
           <div class="stat-lbl">Нийт ном</div>
         </div>
         <button id="copyListBtn" type="button" class="btn-secondary">Жагсаалт хуулах</button>
-      <button id="copyListBtn" type="button" class="btn-secondary">Жагсаалт хуулах</button>
         <button id="exportExcelBtn" type="button" class="btn-secondary">Excel татах</button>
     </div>
     </section>
